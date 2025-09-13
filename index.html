@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOS POLOS Wallets - A New Vibe</title>
+    
+    <!-- Preloading Critical Resources for Faster Load Times -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@700;800;900&display=swap"></noscript>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Instantly runs to prevent "flash of the wrong theme" on load -->
+    <script>
+        (function() {
+            try {
+                const mode = localStorage.getItem('mode');
+                if (mode === 'casual') {
+                    document.documentElement.classList.add('casual-mode');
+                }
+            } catch (e) { console.error('Could not apply theme from localStorage', e); }
+        })();
+    </script>
+
+    <!-- All CSS and Styling -->
+    <style>
+        :root {
+            /* Theme Colors */
+            --color-gold: #D4AF37;
+            --color-casual: #708670;
+            --color-dark-bg: #101010;
+            --color-light-bg: #F0EBE3;
+            --color-text-dark-primary: #EAEAEA;
+            --color-text-dark-secondary: #999999;
+            --color-text-light-primary: #3D403D;
+            --color-text-light-secondary: #737573;
+            --color-surface-dark: rgba(255, 255, 255, 0.03);
+            --color-surface-light: #FCFCFC;
+            --toggle-border-color: rgba(255, 255, 255, 0.2);
+            
+            /* Dynamic Variables */
+            --accent-color: var(--color-gold);
+            --bg-color: var(--color-dark-bg);
+            --text-primary: var(--color-text-dark-primary);
+            --text-secondary: var(--color-text-dark-secondary);
+            --surface-color: var(--color-surface-dark);
+            --main-font: 'Playfair Display', serif;
+        }
+        
+        html.casual-mode {
+            --accent-color: var(--color-casual);
+            --bg-color: var(--color-light-bg);
+            --text-primary: var(--color-text-light-primary);
+            --text-secondary: var(--color-text-light-secondary);
+            --surface-color: var(--color-surface-light);
+            --main-font: 'Inter', sans-serif;
+            --toggle-border-color: rgba(0, 0, 0, 0.2);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        body:not(.casual-mode-body) {
+             background-image: 
+                radial-gradient(circle at var(--spotlight-x) var(--spotlight-y), rgba(212, 175, 55, 0.06) 0%, transparent var(--spotlight-size)),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='10' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        }
+        
+        .casual-mode-body {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='10' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+        }
+        
+        h1, h2, h3, h4, h5, h6 { 
+            font-family: var(--main-font); 
+            color: var(--text-primary); 
+            transition: color 0.5s ease, font-family 0.5s ease; 
+        }
+
+        p { color: var(--text-secondary); }
+        .casual-mode-body #hero-subtitle { color: #2E302E; }
+
+        .gold-gradient-text { color: var(--accent-color); }
+        body:not(.casual-mode-body) .gold-gradient-text {
+            background: linear-gradient(90deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-fill-color: transparent;
+            animation: shine 8s linear infinite; background-size: 200% auto;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        
+        body::-webkit-scrollbar { width: 10px; }
+        body::-webkit-scrollbar-track { background: var(--bg-color); }
+        body::-webkit-scrollbar-thumb { background-color: var(--accent-color); border-radius: 20px; border: 3px solid var(--bg-color); }
+
+        :focus-visible { outline: 2px solid var(--accent-color); outline-offset: 4px; border-radius: 4px; }
+        
+        #preloader { position: fixed; inset: 0; background-color: #101010; z-index: 100; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s ease-out; }
+        html.casual-mode #preloader { background-color: var(--color-light-bg); }
+        #preloader.loaded { opacity: 0; pointer-events: none; }
+        .spinner { width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0.1); border-top-color: var(--color-gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        html.casual-mode .spinner { border-color: rgba(0, 0, 0, 0.1); border-top-color: var(--color-casual); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #scroll-progress-bar { position: fixed; top: 0; left: 0; height: 4px; background-color: var(--accent-color); width: var(--scroll-progress); z-index: 60; transition: width 0.1s ease-out, background-color 0.5s ease; }
+        
+        .btn { transition: all 0.25s ease; position: relative; overflow: hidden; z-index: 1; border-radius: 8px; }
+        .btn:active { transform: scale(0.97); }
+        
+        .btn-primary { background-color: var(--accent-color); color: var(--color-dark-bg); border: 1px solid var(--accent-color); }
+        .btn-secondary { background-color: transparent; color: var(--accent-color); border: 1px solid var(--accent-color); }
+        body:not(.casual-mode-body) .btn:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); }
+        body:not(.casual-mode-body) .btn-secondary:hover { color: var(--color-dark-bg); background-color: var(--accent-color); }
+
+        .casual-mode-body .btn { border-radius: 9999px; font-weight: 500; }
+        .casual-mode-body .btn:hover { transform: translateY(-2px); }
+        .casual-mode-body .btn-primary { box-shadow: 0 4px 15px rgba(112, 134, 112, 0.5); color: white; }
+        .casual-mode-body .btn-secondary { background-color: var(--surface-color); border-color: rgba(0,0,0,0.08); color: var(--text-primary); }
+        .casual-mode-body .btn-secondary:hover { border-color: var(--accent-color); color: var(--accent-color); background-color: var(--surface-color); }
+
+        .ripple { position: absolute; border-radius: 50%; background-color: rgba(255, 255, 255, 0.3); transform: scale(0); animation: ripple 0.6s linear; }
+        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+        #casual-toggle { border-color: var(--toggle-border-color); color: var(--text-secondary); }
+        #casual-toggle:hover { background-color: var(--toggle-border-color); }
+
+        .product-card { background-color: var(--surface-color); transition: transform 0.3s ease, box-shadow 0.4s ease, background-color 0.5s ease; }
+        .product-image { transition: transform 0.4s ease; }
+        .product-card:hover .product-image { transform: scale(1.1); }
+        
+        body:not(.casual-mode-body) .product-card { transform-style: preserve-3d; }
+        body:not(.casual-mode-body) .product-card:hover { box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(212, 175, 55, 0.3); }
+        
+        .casual-mode-body .product-card { border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; }
+        .casual-mode-body .product-card:hover { transform: translateY(-8px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); }
+        
+        #header-center { position: absolute; left: 50%; transform: translateX(-50%); }
+        header.scrolled { transition: background-color 0.3s ease-in-out; }
+        
+        body:not(.casual-mode-body) header.scrolled { background-color: rgba(18, 18, 18, 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        
+        .casual-mode-body header.scrolled { background-color: rgba(240, 235, 227, 0.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+
+        nav a.active { color: var(--accent-color); }
+
+        #hero-bg {
+            will-change: transform;
+            transition: transform 0.1s linear;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Loading Spinner -->
+    <div id="preloader"><div class="spinner"></div></div>
+    
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress-bar"></div>
+
+    <!-- Header -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center relative">
+            <h1 class="text-2xl font-bold tracking-wider">LOS POLOS</h1>
+            
+            <!-- Centered "Go Casual" button for desktop -->
+            <div id="header-center" class="hidden md:block">
+                <button id="casual-toggle" class="text-xs uppercase tracking-widest border rounded-full px-4 py-1 transition-colors">Go Casual</button>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex space-x-8" id="main-nav">
+                <a href="#about" class="hover:text-[var(--accent-color)] transition duration-300">Our Craft</a>
+                <a href="#products" class="hover:text-[var(--accent-color)] transition duration-300">Collection</a>
+                <a href="#contact" class="hover:text-[var(--accent-color)] transition duration-300">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button (Hamburger) -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" aria-label="Open navigation menu" class="text-[var(--text-primary)] focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Panel -->
+    <div id="mobile-menu" class="hidden fixed inset-0 z-40 bg-[var(--bg-color)] bg-opacity-95 backdrop-blur-sm transition-opacity duration-300 ease-in-out">
+        <div class="flex flex-col items-center justify-center h-full">
+             <button id="mobile-menu-close-button" aria-label="Close navigation menu" class="absolute top-5 right-5 text-[var(--text-primary)]">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <a href="#about" class="mobile-nav-link text-3xl font-light my-4">Our Craft</a>
+            <a href="#products" class="mobile-nav-link text-3xl font-light my-4">Collection</a>
+            <a href="#contact" class="mobile-nav-link text-3xl font-light my-4">Contact</a>
+            <div class="pt-12">
+                 <button id="casual-toggle-mobile" class="text-sm uppercase tracking-widest border rounded-full px-6 py-2 transition-colors">Go Casual</button>
+            </div>
+        </div>
+    </div>
+
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="min-h-screen flex items-center justify-center text-center overflow-hidden relative">
+            <div id="hero-bg" class="absolute inset-0 bg-cover bg-center z-[-1]"></div>
+            <div class="max-w-3xl px-6">
+                <!-- Responsive hero title -->
+                <h1 id="hero-title" class="hero-title text-4xl sm:text-5xl md:text-7xl font-extrabold leading-tight mb-4">Timeless Elegance, Redefined.</h1>
+                <p class="reveal text-lg md:text-xl mb-8" id="hero-subtitle">
+                    Discover a wallet that marries minimalist design with sustainable luxury. Crafted for the conscious individual.
+                </p>
+                <div class="reveal">
+                    <a href="#products" class="btn btn-primary font-bold py-3 px-8 text-lg uppercase tracking-wider">
+                        Explore The Collection
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <img id="about-image" loading="lazy" src="" alt="Eco-friendly wallet material" class="rounded-lg shadow-2xl w-full">
+                    </div>
+                    <div class="reveal">
+                        <!-- Responsive about title -->
+                        <h2 id="about-title" class="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">More Than a Wallet. <br><span class="gold-gradient-text">A Statement.</span></h2>
+                        <p class="mb-4 text-lg" id="about-text">
+                           Our signature eco-paper is a durable, water-resistant, and impossibly sophisticated material that feels extraordinary to the touch. It's luxury you can feel good about.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="py-20 md:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal">
+                    <h2 id="collection-title" class="text-4xl md:text-5xl font-bold">Our Curated Collection</h2>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10" style="perspective: 1000px;">
+                    <!-- The Slim -->
+                    <div class="product-card rounded-lg overflow-hidden reveal" data-product-id="slim">
+                        <div class="overflow-hidden"><img loading="lazy" src="" alt="The Slim Wallet" class="product-image w-full h-64 object-cover"></div>
+                        <div class="p-6 sm:p-8">
+                            <h3 id="name-slim" class="text-2xl font-bold mb-2">The Slim</h3>
+                            <p id="desc-slim" class="mb-4 text-sm h-16">For the minimalist. A sleek profile that carries your essentials without the bulk.</p>
+                            <p class="text-xs text-[color:var(--accent-color)]/80 mb-4 h-4" id="inventory-slim">Only 1 left in stock!</p>
+                            <div class="text-3xl font-bold gold-gradient-text mb-6">$6.99</div>
+                            <div class="flex space-x-4">
+                                <button class="add-to-cart-btn w-full btn btn-secondary font-bold py-2 px-4" data-id="slim">Add to Cart</button>
+                                <button class="w-full btn btn-primary font-bold py-2 px-4">Buy Now</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- The Luxury -->
+                    <div class="product-card rounded-lg overflow-hidden reveal" data-product-id="luxury" style="transition-delay: 100ms;">
+                         <div class="overflow-hidden"><img loading="lazy" src="" alt="The Luxury Wallet" class="product-image w-full h-64 object-cover"></div>
+                        <div class="p-6 sm:p-8">
+                            <h3 id="name-luxury" class="text-2xl font-bold mb-2">The Luxury</h3>
+                            <p id="desc-luxury" class="mb-4 text-sm h-16">Our signature piece. Ample storage meets refined aesthetics for everyday elegance.</p>
+                            <p class="text-xs mb-4 h-4" id="inventory-luxury">Sold Out</p>
+                            <div class="text-3xl font-bold gold-gradient-text mb-6">$9.99</div>
+                            <div class="flex space-x-4"><button class="w-full btn btn-secondary font-bold py-2 px-4 opacity-50 cursor-not-allowed" disabled>Add to Cart</button><button class="w-full btn btn-primary font-bold py-2 px-4 opacity-50 cursor-not-allowed" disabled>Buy Now</button></div>
+                        </div>
+                    </div>
+                    <!-- The RFID Shield -->
+                    <div class="product-card rounded-lg overflow-hidden reveal" data-product-id="rfid" style="transition-delay: 200ms;">
+                         <div class="overflow-hidden"><img loading="lazy" src="" alt="The RFID Shield Wallet" class="product-image w-full h-64 object-cover"></div>
+                        <div class="p-6 sm:p-8">
+                            <h3 id="name-rfid" class="text-2xl font-bold mb-2">The RFID Shield</h3>
+                            <p id="desc-rfid" class="mb-4 text-sm h-16">Modern security. Protect your sensitive information with integrated RFID-blocking technology.</p>
+                            <p class="text-xs mb-4 h-4" id="inventory-rfid">Sold Out</p>
+                            <div class="text-3xl font-bold gold-gradient-text mb-6">$8.99</div>
+                            <div class="flex space-x-4"><button class="w-full btn btn-secondary font-bold py-2 px-4 opacity-50 cursor-not-allowed" disabled>Add to Cart</button><button class="w-full btn btn-primary font-bold py-2 px-4 opacity-50 cursor-not-allowed" disabled>Buy Now</button></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 md:py-32">
+            <div class="container mx-auto px-6 text-center reveal">
+                <h2 id="contact-title" class="text-4xl md:text-5xl font-bold mb-4">Join the Movement</h2>
+                <form class="max-w-md mx-auto">
+                    <div class="flex items-center border-b-2 border-[color:var(--accent-color)]/50 focus-within:border-[color:var(--accent-color)] transition-colors duration-300 py-2">
+                        <input class="appearance-none bg-transparent border-none w-full mr-3 py-1 px-2 leading-tight focus:outline-none" type="email" placeholder="your.email@example.com" aria-label="Email address for newsletter">
+                        <button class="flex-shrink-0 btn btn-primary text-sm py-2 px-6" type="button">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8">
+        <div class="container mx-auto px-6 text-center text-gray-500">
+            <p>&copy; 2025 LOS POLOS. All Rights Reserved.</p>
+             <div class="mt-4 flex justify-center items-center space-x-2">
+                 <span>Dark</span>
+                 <label for="theme-toggle" class="relative inline-flex items-center cursor-pointer">
+                     <input type="checkbox" id="theme-toggle" class="sr-only peer">
+                     <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--accent-color)]"></div>
+                 </label>
+                 <span>Light</span>
+             </div>
+        </div>
+    </footer>
+
+    <!-- All JavaScript for Animations & Interactions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const body = document.body;
+            const docEl = document.documentElement;
+            const header = document.getElementById('header');
+            const mainNavLinks = document.querySelectorAll('#main-nav a');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenuCloseButton = document.getElementById('mobile-menu-close-button');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            function throttle(func, limit) {
+                let inThrottle;
+                return function(...args) { if (!inThrottle) { func.apply(this, args); inThrottle = true; setTimeout(() => inThrottle = false, limit); } }
+            }
+            
+            window.addEventListener('load', () => {
+                document.getElementById('preloader').classList.add('loaded');
+            });
+            
+            const handleScroll = () => {
+                const scrollY = window.scrollY;
+                header.classList.toggle('scrolled', scrollY > 50);
+                const docHeight = docEl.scrollHeight - window.innerHeight;
+                docEl.style.setProperty('--scroll-progress', `${(scrollY / docHeight) * 100}%`);
+            };
+            window.addEventListener('scroll', throttle(handleScroll, 16));
+
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        mainNavLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+            document.querySelectorAll('main section').forEach(section => sectionObserver.observe(section));
+
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = `${size}px`;
+                    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                    ripple.classList.add('ripple');
+                    this.appendChild(ripple);
+                    ripple.addEventListener('animationend', () => ripple.remove());
+                });
+            });
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('opacity-100', 'translate-y-0');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => {
+                el.classList.add('opacity-0', 'translate-y-10', 'transition-all', 'duration-700', 'ease-out');
+                revealObserver.observe(el);
+            });
+
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('mousemove', throttle(e => {
+                    if (docEl.classList.contains('casual-mode')) return;
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    card.style.transform = `rotateX(${(y / rect.height - 0.5) * -15}deg) rotateY(${(x / rect.width - 0.5) * 15}deg)`;
+                }, 16));
+                card.addEventListener('mouseleave', () => card.style.transform = 'none');
+            });
+            
+            // --- Mobile Menu Logic ---
+            const openMenu = () => mobileMenu.classList.remove('hidden');
+            const closeMenu = () => mobileMenu.classList.add('hidden');
+            
+            mobileMenuButton.addEventListener('click', openMenu);
+            mobileMenuCloseButton.addEventListener('click', closeMenu);
+            mobileNavLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+
+            // --- Theming Logic ---
+            const casualToggle = document.getElementById('casual-toggle');
+            const casualToggleMobile = document.getElementById('casual-toggle-mobile');
+            const heroBg = document.getElementById('hero-bg');
+
+            const assetPaths = {
+                hero: {
+                    luxury: "linear-gradient(rgba(18, 18, 18, 0.7), rgba(18, 18, 18, 0.9)), url('https://placehold.co/1920x1080/101010/d4af37?text=')",
+                    casual: "linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url('https://placehold.co/1920x1080/F0EBE3/708670?text=LOS+POLOS')"
+                },
+                about: {
+                    luxury: 'https://placehold.co/600x400/2a2a2a/d4af37?text=Eco-Leather+Texture',
+                    casual: 'https://placehold.co/600x400/e0e0e0/708670?text=Simple+%26+Clean'
+                },
+                slim: {
+                    luxury: 'https://placehold.co/600x600/1a1a1a/d4af37?text=The+Slim',
+                    casual: 'https://placehold.co/600x600/FCFCFC/708670?text=The+Minimalist'
+                },
+                luxury: {
+                    luxury: 'https://placehold.co/600x600/1a1a1a/d4af37?text=The+Luxury',
+                    casual: 'https://placehold.co/600x600/FCFCFC/708670?text=The+Everyday'
+                },
+                rfid: {
+                    luxury: 'https://placehold.co/600x600/1a1a1a/d4af37?text=RFID+Shield',
+                    casual: 'https://placehold.co/600x600/FCFCFC/708670?text=The+Guardian'
+                }
+            };
+            
+            const textContent = {
+                heroTitle: { luxury: "Timeless Elegance, Redefined.", casual: "Simple. Smart. Ready for Anything." },
+                aboutTitle: { luxury: 'More Than a Wallet. <br><span class="gold-gradient-text">A Statement.</span>', casual: 'Looks Good, <br><span class="gold-gradient-text">Works Better.</span>' },
+                collectionTitle: { luxury: "Our Curated Collection", casual: "The Lineup" },
+                contactTitle: { luxury: "Join the Movement", casual: "Stay in Touch" },
+                heroSubtitle: { luxury: "Discover a wallet that marries minimalist design with sustainable luxury. Crafted for the conscious individual.", casual: "Meet your new favorite wallet. Simple, stylish, and built for the daily grind. Less fuss, more function." },
+                aboutText: { luxury: "Our signature eco-paper is a durable, water-resistant, and impossibly sophisticated material that feels extraordinary to the touch. It's luxury you can feel good about.", casual: "We believe great style shouldn't be complicated. Our wallets are made from a tough, eco-friendly material that handles whatever your day throws at it. The simple choice for a smarter carry." },
+                slimName: { luxury: "The Slim", casual: "The Minimalist" },
+                luxuryName: { luxury: "The Luxury", casual: "The Everyday" },
+                rfidName: { luxury: "The RFID Shield", casual: "The Guardian" },
+                slimDesc: { luxury: "For the minimalist. A sleek profile that carries your essentials without the bulk.", casual: "Just the essentials. This one's for those who like to keep things light, simple, and ready to go." },
+                luxuryDesc: { luxury: "Our signature piece. Ample storage meets refined aesthetics for everyday elegance.", casual: "The all-rounder. Perfectly sized for all your cards and cash, without the bulk. Your go-to for every day." },
+                rfidDesc: { luxury: "Modern security. Protect your sensitive information with integrated RFID-blocking technology.", casual: "Smart, simple, and secure. Keep your cards safe from digital theft with built-in protection. It's peace of mind in your pocket." },
+                slimAlt: { luxury: "The Slim Wallet", casual: "The Minimalist Wallet" },
+                luxuryAlt: { luxury: "The Luxury Wallet", casual: "The Everyday Wallet" },
+                rfidAlt: { luxury: "The RFID Shield Wallet", casual: "The Guardian Wallet" }
+            };
+
+            const applyTheme = (mode) => {
+                body.classList.toggle('casual-mode-body', mode === 'casual');
+
+                window.addEventListener('scroll', throttle(() => {
+                    heroBg.style.transform = (mode === 'luxury') ? `translateY(${window.scrollY * 0.4}px)`: 'none';
+                }, 16));
+
+                const slimImage = document.querySelector('[data-product-id="slim"] .product-image');
+                const luxuryImage = document.querySelector('[data-product-id="luxury"] .product-image');
+                const rfidImage = document.querySelector('[data-product-id="rfid"] .product-image');
+
+                heroBg.style.backgroundImage = assetPaths.hero[mode];
+                document.getElementById('about-image').src = assetPaths.about[mode];
+                slimImage.src = assetPaths.slim[mode];
+                luxuryImage.src = assetPaths.luxury[mode];
+                rfidImage.src = assetPaths.rfid[mode];
+                
+                slimImage.alt = textContent.slimAlt[mode];
+                luxuryImage.alt = textContent.luxuryAlt[mode];
+                rfidImage.alt = textContent.rfidAlt[mode];
+                
+                document.getElementById('hero-title').innerHTML = textContent.heroTitle[mode];
+                document.getElementById('about-title').innerHTML = textContent.aboutTitle[mode];
+                document.getElementById('collection-title').textContent = textContent.collectionTitle[mode];
+                document.getElementById('contact-title').textContent = textContent.contactTitle[mode];
+                document.getElementById('hero-subtitle').textContent = textContent.heroSubtitle[mode];
+                document.getElementById('about-text').textContent = textContent.aboutText[mode];
+                document.getElementById('name-slim').textContent = textContent.slimName[mode];
+                document.getElementById('name-luxury').textContent = textContent.luxuryName[mode];
+                document.getElementById('name-rfid').textContent = textContent.rfidName[mode];
+                document.getElementById('desc-slim').textContent = textContent.slimDesc[mode];
+                document.getElementById('desc-luxury').textContent = textContent.luxuryDesc[mode];
+                document.getElementById('desc-rfid').textContent = textContent.rfidDesc[mode];
+                
+                const toggleButtonText = mode === 'casual' ? 'Go Luxury' : 'Go Casual';
+                casualToggle.textContent = toggleButtonText;
+                casualToggleMobile.textContent = toggleButtonText;
+            };
+
+            function handleThemeToggle() {
+                const isCasual = docEl.classList.toggle('casual-mode');
+                const newMode = isCasual ? 'casual' : 'luxury';
+                localStorage.setItem('mode', newMode);
+                applyTheme(newMode);
+            }
+
+            casualToggle.addEventListener('click', handleThemeToggle);
+            casualToggleMobile.addEventListener('click', () => {
+                handleThemeToggle();
+                closeMenu(); 
+            });
+            
+            const initialMode = docEl.classList.contains('casual-mode') ? 'casual' : 'luxury';
+            applyTheme(initialMode);
+            
+            document.querySelector('[for=theme-toggle]').parentElement.style.display = 'none';
+
+            setTimeout(() => {
+                const slimInventoryEl = document.getElementById('inventory-slim');
+                if (slimInventoryEl) {
+                    slimInventoryEl.textContent = 'Sold Out';
+                    slimInventoryEl.classList.remove('text-[color:var(--accent-color)]/80');
+                    slimInventoryEl.classList.add('text-gray-500');
+                    const slimCard = document.querySelector('[data-product-id="slim"]');
+                    if(slimCard) slimCard.querySelectorAll('.btn').forEach(b => { b.disabled = true; b.classList.add('opacity-50','cursor-not-allowed'); });
+                }
+            }, 10000);
+
+        });
+    </script>
+</body>
+</html>
+
